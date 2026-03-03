@@ -6,10 +6,11 @@ Backend-часть приложения "Квартира в кармане". П
 
 - **Java 21**
 - **Spring Boot 3.5.x** (Web, Data JPA, Security, Validation, Mail, AMQP, OAuth2, Redis)
+- **Gradle** — Сборка проекта
 - **PostgreSQL** — Основная база данных
 - **Redis** — Хранение черного списка JWT токенов и OTP кодов
 - **RabbitMQ** — Асинхронная обработка событий (отправка email)
-- **Liquibase** — Миграции базы данных
+- **Flyway** — Миграции базы данных
 - **JWT** (JSON Web Tokens) — Аутентификация
 - **Swagger / OpenAPI** — Документация API
 
@@ -18,55 +19,51 @@ Backend-часть приложения "Квартира в кармане". П
 ## 🚀 Как запустить проект локально
 
 ### 1. Предварительные требования
-Для успешного запуска проекта убедитесь, что у вас установлены:
+Убедитесь, что у вас установлены:
 - [Java 21](https://jdk.java.net/21/) (JDK)
-- [Docker](https://www.docker.com/products/docker-desktop/) (необходим для запуска БД, Redis и RabbitMQ)
-- Maven (опционально, проект содержит `mvnw` обертку)
+- [Docker](https://www.docker.com/products/docker-desktop/) (для PostgreSQL, Redis и RabbitMQ)
 
-### 2. Запуск инфраструктуры (База данных, Redis, RabbitMQ)
-Проект использует `docker-compose` для поднятия необходимых сервисов. Убедитесь, что Docker запущен, и выполните в корне проекта:
+### 2. Запуск инфраструктуры (БД, Redis, RabbitMQ)
+Убедитесь, что Docker запущен, и выполните в корне проекта:
 
 ```bash
 docker-compose up -d
 ```
-Эта команда поднимет 3 контейнера:
-- **PostgreSQL**: будет доступен на порту `5433`
-- **Redis**: будет доступен на порту `6379`
-- **RabbitMQ**: будет доступен на портах `5672` и `15672` (Management UI)
+Это поднимет 3 контейнера:
+- **PostgreSQL** — порт `5433`
+- **Redis** — порт `6379`
+- **RabbitMQ** — порты `5672` и `15672` (Management UI)
 
 ### 3. Настройка переменных окружения
-Для корректной работы сервиса отправки email и других функций необходимо задать переменные окружения.
-Примеры переменных:
+Для работы сервиса email и других функций задайте переменные:
 - `MAIL_USERNAME` — ваш email (например, Gmail)
 - `MAIL_PASSWORD` — пароль приложения
 - `JWT_SECRET` — секретный ключ для подписи токенов (опционально, есть значение по умолчанию)
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` — для работы Google OAuth (опционально)
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` — для Google OAuth (опционально)
 
-> В проекте для удобства запуска под Windows есть скрипт `run-local.ps1`, в котором можно временно прописать переменные для локальной разработки.
+> В проекте для удобства под Windows есть скрипт `run-local.ps1`, в котором можно прописать переменные для локальной разработки.
 
 ### 4. Запуск Spring Boot приложения
-Вы можете запустить приложение, используя встроенный Maven Wrapper.
 
 **Для Windows:**
-Выполните скрипт (содержит переменные окружения и команду старта):
 ```powershell
+# Через скрипт (содержит переменные окружения):
 .\run-local.ps1
-```
-Либо напрямую через Maven:
-```cmd
-.\mvnw.cmd spring-boot:run
+
+# Или напрямую через Gradle:
+.\gradlew.bat bootRun
 ```
 
 **Для Linux/macOS:**
 ```bash
-# задайте переменные окружения через export перед запуском, например:
+# Задайте переменные окружения через export, например:
 # export MAIL_USERNAME="your-email"
 # export MAIL_PASSWORD="your-password"
-./mvnw spring-boot:run
+./gradlew bootRun
 ```
 
 ### 5. Проверка работоспособности
-Приложение по умолчанию запускается на порту `8081`.
+Приложение запускается на порту `8081`.
 
 - **Swagger UI (Документация API):**
   [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
@@ -76,15 +73,18 @@ docker-compose up -d
 ---
 
 ## 🏗 Структура проекта
-- `src/main/java/com/kvk/backend` — Исходный код приложения
-  - `/auth` — Логика авторизации, регистрации, JWT, SSO
-  - `/user` — Управление сущностью пользователя, профилем
-  - `/config` — Конфигурации Security, Swagger, RabbitMQ, Redis и т.д.
-  - `/mail` — Сервис отправки Email сообщений (через RabbitMQ)
-  - `/security` — Настройки JWT фильтров, OAuth2 обработчиков
+- `src/main/java/com/kvk/backend` — Исходный код
+  - `/auth` — Авторизация, регистрация, JWT, SSO
+  - `/user` — Управление пользователями и профилем
+  - `/config` — Конфигурации Security, Swagger, RabbitMQ, Redis
+  - `/mail` — Сервис отправки Email (через RabbitMQ)
+  - `/security` — JWT фильтры, OAuth2 обработчики
+  - `/exception` — Кастомные исключения (InputException)
+  - `/util` — Утилиты (MessagesResource — локализация ошибок)
 - `src/main/resources`
-  - `/application.yml` — Основной файл настроек Spring
-  - `/db/changelog` — Файлы миграции базы данных (Liquibase)
+  - `application.yml` — Настройки Spring
+  - `db/migration/` — SQL-миграции (Flyway)
+  - `message_ru.properties` / `message_kk.properties` — Локализованные сообщения ошибок
 
 ## 📄 Миграции базы данных
-При старте приложения Liquibase автоматически применяет новые изменения в базе данных из директории `src/main/resources/db/changelog`.
+При старте приложения Flyway автоматически применяет SQL-миграции из директории `src/main/resources/db/migration/`.
