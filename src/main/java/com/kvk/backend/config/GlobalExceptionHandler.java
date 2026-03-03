@@ -22,7 +22,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InputException.class)
     public ResponseEntity<Map<String, Object>> handleInputException(InputException ex) {
-        return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessageKey());
+        String messageKey = ex.getMessageKey();
+        try {
+            messageKey = com.kvk.backend.util.MessagesResource.findByException(ex);
+        } catch (com.kvk.backend.exception.MessageNotFoundException ignored) {
+            // If not found, fall back to the key itself
+        }
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, messageKey);
     }
 
     @ExceptionHandler(RuntimeException.class)

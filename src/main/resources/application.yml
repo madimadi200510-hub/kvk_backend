@@ -21,8 +21,8 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
 
-  liquibase:
-    change-log: classpath:db/changelog/db.changelog-master.yaml
+  flyway:
+    enabled: true
 
   # Redis Configuration
   data:
@@ -42,7 +42,7 @@ spring:
     host: smtp.gmail.com
     port: 587
     username: ${MAIL_USERNAME:madimadi200510@gmail.com}
-    password: ${MAIL_PASSWORD:yoxjjjfsitmqjyip}
+    password: ${MAIL_PASSWORD:yimrkndxiawkanyk}
     properties:
       mail:
         smtp:
