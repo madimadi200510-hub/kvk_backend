@@ -24,7 +24,7 @@ services:
       - RABBITMQ_PORT=5672
       - RABBITMQ_USERNAME=kvk_user
       - RABBITMQ_PASSWORD=kvk_secret
-      - JWT_SECRET=kvk-super-secret-key-replace-in-production
+      - JWT_SECRET=kvk-super-secret-key-that-is-long-enough-for-HS512-at-least-64-chars-required
       - MAIL_USERNAME=madimadi200510@gmail.com
       - MAIL_PASSWORD=yimrkndxiawkanyk
       - FRONTEND_URL=http://localhost:3000
