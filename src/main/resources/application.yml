@@ -87,4 +87,4 @@ springdoc:
     operations-sorter: method
 
 server:
-  port: 8081
+  port: 8082
