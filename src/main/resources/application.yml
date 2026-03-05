@@ -7,9 +7,9 @@ spring:
       enabled: true
 
   datasource:
-    url: jdbc:postgresql://localhost:5433/kvk_db
-    username: kvk_user
-    password: kvk_secret
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:kvk_db}
+    username: ${DB_USERNAME:kvk_user}
+    password: ${DB_PASSWORD:kvk_secret}
     driver-class-name: org.postgresql.Driver
 
   jpa:

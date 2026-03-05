@@ -1,6 +1,34 @@
-version: '3.8'
-
 services:
+  backend:
+    build: .
+    container_name: kvk-backend
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=kvk_db
+      - DB_USERNAME=kvk_user
+      - DB_PASSWORD=kvk_secret
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=kvk_user
+      - RABBITMQ_PASSWORD=kvk_secret
+      - JWT_SECRET=kvk-super-secret-key-replace-in-production
+      - MAIL_USERNAME=madimadi200510@gmail.com
+      - MAIL_PASSWORD=yimrkndxiawkanyk
+      - FRONTEND_URL=http://localhost:3000
+
   postgres:
     image: postgres:16-alpine
     container_name: kvk-postgres
@@ -12,6 +40,11 @@ services:
       - "5433:5432"
     volumes:
       - kvk_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kvk_user -d kvk_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
