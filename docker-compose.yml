@@ -11,7 +11,7 @@ services:
       rabbitmq:
         condition: service_started
     ports:
-      - "8081:8081"
+      - "8082:8082"
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432
