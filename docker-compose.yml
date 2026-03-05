@@ -19,7 +19,7 @@ services:
       - DB_USERNAME=kvk_user
       - DB_PASSWORD=kvk_secret
       - REDIS_HOST=redis
-      - REDIS_PORT=6379
+      - REDIS_PORT=6389
       - RABBITMQ_HOST=rabbitmq
       - RABBITMQ_PORT=5672
       - RABBITMQ_USERNAME=kvk_user
@@ -50,7 +50,7 @@ services:
     image: redis:7-alpine
     container_name: kvk-redis
     ports:
-      - "6379:6379"
+      - "6389:6389"
     volumes:
       - kvk_redis_data:/data
 
