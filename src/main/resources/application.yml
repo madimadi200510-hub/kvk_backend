@@ -77,7 +77,6 @@ app:
     access-token-expiration: 3600       # 1 hour in seconds
     refresh-token-expiration: 2592000   # 30 days in seconds
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
-  server-url: ${SERVER_URL:http://localhost:8082}
 
 # Swagger
 springdoc:
@@ -89,3 +88,4 @@ springdoc:
 
 server:
   port: 8082
+  forward-headers-strategy: framework

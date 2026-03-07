@@ -28,7 +28,6 @@ services:
       - MAIL_USERNAME=madimadi200510@gmail.com
       - MAIL_PASSWORD=yimrkndxiawkanyk
       - FRONTEND_URL=http://localhost:3000
-      - SERVER_URL=http://kvk-remont.kz
 
   postgres:
     image: postgres:16-alpine
