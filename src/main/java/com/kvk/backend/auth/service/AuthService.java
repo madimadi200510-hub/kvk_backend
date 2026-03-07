@@ -39,7 +39,8 @@ public class AuthService {
 
     /**
      * Регистрация нового пользователя (multi-step).
-     * Создаёт GUEST → отправляет OTP → пользователь верифицирует email → выбирает роль.
+     * Создаёт GUEST → отправляет OTP → пользователь верифицирует email → выбирает
+     * роль.
      */
     @Transactional
     public AuthResponse register(RegisterRequest request) throws InputException {
@@ -109,25 +110,6 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return toUserResponse(user);
-    }
-
-    /**
-     * Завершение Google SSO регистрации.
-     */
-    @Transactional
-    public AuthResponse completeGoogleRegistration(GoogleSignupRequest request) throws InputException {
-        if (!jwtTokenProvider.validateSignupToken(request.signupToken())) {
-            throw new InputException("invalid_signup_token");
-        }
-
-        String email = jwtTokenProvider.getEmailFromSignupToken(request.signupToken());
-        User user = userService.createGoogleUser(email, request.role(), request.referralCode());
-
-        String roleName = user.getUserRole() != null ? user.getUserRole().getRole().name() : null;
-        String accessToken = jwtTokenProvider.generateAccessToken(user.getId(), user.getEmail(), roleName);
-        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
-
-        return new AuthResponse(accessToken, refreshToken, toUserResponse(user));
     }
 
     /**

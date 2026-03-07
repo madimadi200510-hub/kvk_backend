@@ -2,6 +2,7 @@ package com.kvk.backend.auth.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -21,8 +22,12 @@ public class RegisterRequest {
 
     private String phone;
 
-    /** Запрашиваемая роль при регистрации (CUSTOMER, CONTRACTOR, SUPERVISOR). */
-    private String requestedRole;
+    /**
+     * Запрашиваемая роль при регистрации. Обязательно: CUSTOMER, CONTRACTOR,
+     * SUPERVISOR
+     */
+    @NotNull(message = "requestedRole обязателен (CUSTOMER, CONTRACTOR, SUPERVISOR)")
+    private RequestedRole requestedRole;
 
     /** Реферальный код (необязательно). */
     private String referredBy;

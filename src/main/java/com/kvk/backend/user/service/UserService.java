@@ -44,6 +44,11 @@ public class UserService {
         return userRepository.findByEmail(email);
     }
 
+    public User findById(UUID id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found: " + id));
+    }
+
     // ============================================================
     // MULTI-STEP REGISTRATION: Register → Verify Email → Complete
     // ============================================================
@@ -57,20 +62,8 @@ public class UserService {
             throw new InputException("user_already_exists");
         }
 
-        // Validate requested role
-        String requestedRoleName = request.getRequestedRole() != null
-                ? request.getRequestedRole().toUpperCase()
-                : "CUSTOMER";
-
-        Role requestedRole;
-        try {
-            requestedRole = Role.valueOf(requestedRoleName);
-            if (requestedRole == Role.GUEST || requestedRole == Role.ADMIN) {
-                throw new InputException("cannot_register_as_guest_or_admin");
-            }
-        } catch (IllegalArgumentException e) {
-            throw new InputException("invalid_requested_role", requestedRoleName);
-        }
+        // requestedRole is validated as enum by RegisterRequest — safe to use directly
+        Role requestedRole = Role.valueOf(request.getRequestedRole().name());
 
         // Create user with GUEST role and PENDING status
         User user = User.builder()
@@ -87,7 +80,7 @@ public class UserService {
 
         user = userRepository.save(user);
 
-        // Assign GUEST role
+        // Assign GUEST role initially (becomes requestedRole after email verification)
         UserRole guestRole = UserRole.builder()
                 .user(user)
                 .role(Role.GUEST)
@@ -114,10 +107,53 @@ public class UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new InputException("user_not_found"));
 
-        user.setStatus(UserStatus.VERIFIED);
+        user.setIsVerified(true);
+
+        // Auto-complete registration using the targetRole set at signup
+        String targetRoleName = user.getTargetRole();
+        Role finalRole;
+        try {
+            finalRole = Role.valueOf(targetRoleName);
+        } catch (Exception e) {
+            finalRole = Role.CUSTOMER; // fallback
+        }
+
+        // Promote from GUEST to final role
+        if (user.getUserRole() != null) {
+            user.getUserRole().setRole(finalRole);
+            userRoleRepository.save(user.getUserRole());
+        } else {
+            UserRole userRole = UserRole.builder()
+                    .user(user)
+                    .role(finalRole)
+                    .build();
+            userRoleRepository.save(userRole);
+            user.setUserRole(userRole);
+        }
+
+        // CUSTOMER → immediately ACTIVE
+        // CONTRACTOR / SUPERVISOR → VERIFIED (requires manual activation)
+        if (finalRole == Role.CUSTOMER) {
+            user.setStatus(UserStatus.ACTIVE);
+        } else {
+            user.setStatus(UserStatus.VERIFIED);
+        }
+
         user.setIsVerified(true);
         userRepository.save(user);
         redisTemplate.delete(OTP_PREFIX + email);
+
+        // Publish registration event only for immediately active users
+        if (finalRole == Role.CUSTOMER) {
+            rabbitTemplate.convertAndSend(
+                    RabbitMQConfig.EXCHANGE_USER_REGISTRATION,
+                    RabbitMQConfig.ROUTING_KEY_USER_REGISTRATION,
+                    new UserRegistrationEvent(
+                            user.getId().toString(),
+                            user.getEmail(),
+                            finalRole.name(),
+                            user.getReferredByCode()));
+        }
     }
 
     /**
@@ -168,6 +204,56 @@ public class UserService {
                         user.getEmail(),
                         role.name(),
                         user.getReferredByCode()));
+    }
+
+    // ============================================================
+    // USER ACTIVATION (by SUPERVISOR / ADMIN)
+    // ============================================================
+
+    /**
+     * Activate a VERIFIED user.
+     * - SUPERVISOR can activate CONTRACTOR users
+     * - ADMIN can activate CONTRACTOR and SUPERVISOR users
+     */
+    @Transactional
+    public void activateUser(UUID targetUserId, Role actorRole) throws InputException {
+        User target = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new InputException("user_not_found"));
+
+        if (target.getStatus() != UserStatus.VERIFIED) {
+            throw new InputException("user_not_in_verified_state");
+        }
+
+        Role targetRole = target.getUserRole() != null
+                ? target.getUserRole().getRole()
+                : null;
+
+        if (targetRole == null) {
+            throw new InputException("user_has_no_role");
+        }
+
+        // Permission rules
+        boolean allowed = switch (actorRole) {
+            case SUPERVISOR -> targetRole == Role.CONTRACTOR;
+            case ADMIN -> targetRole == Role.CONTRACTOR || targetRole == Role.SUPERVISOR;
+            default -> false;
+        };
+
+        if (!allowed) {
+            throw new InputException("not_allowed_to_activate_this_role");
+        }
+
+        target.setStatus(UserStatus.ACTIVE);
+        userRepository.save(target);
+
+        rabbitTemplate.convertAndSend(
+                RabbitMQConfig.EXCHANGE_USER_REGISTRATION,
+                RabbitMQConfig.ROUTING_KEY_USER_REGISTRATION,
+                new UserRegistrationEvent(
+                        target.getId().toString(),
+                        target.getEmail(),
+                        targetRole.name(),
+                        target.getReferredByCode()));
     }
 
     // ============================================================
@@ -266,68 +352,4 @@ public class UserService {
         userRepository.save(user);
     }
 
-    // ============================================================
-    // GOOGLE SSO
-    // ============================================================
-
-    /**
-     * Поиск пользователя по email после OAuth2 login.
-     */
-    @Transactional(readOnly = true)
-    public User processOAuthPostLogin(String email) {
-        return userRepository.findByEmail(email).orElse(null);
-    }
-
-    /**
-     * Создание пользователя через Google SSO.
-     */
-    @Transactional
-    public User createGoogleUser(String email, String roleName, String referralCode) throws InputException {
-        if (userRepository.existsByEmail(email)) {
-            throw new InputException("user_already_exists");
-        }
-
-        Role role;
-        try {
-            role = Role.valueOf(roleName.toUpperCase());
-            if (role == Role.ADMIN || role == Role.GUEST) {
-                throw new InputException("invalid_role", roleName);
-            }
-        } catch (IllegalArgumentException e) {
-            throw new InputException("invalid_role", roleName);
-        }
-
-        User newUser = User.builder()
-                .email(email)
-                .password(passwordEncoder.encode(UUID.randomUUID().toString())) // Random password
-                .fullName(email.split("@")[0]) // Default name from email
-                .isVerified(true)
-                .isDeleted(false)
-                .status(UserStatus.ACTIVE)
-                .targetRole(role.name())
-                .referredByCode(referralCode)
-                .build();
-
-        newUser = userRepository.save(newUser);
-
-        // Assign role
-        UserRole userRole = UserRole.builder()
-                .user(newUser)
-                .role(role)
-                .build();
-        userRoleRepository.save(userRole);
-        newUser.setUserRole(userRole);
-
-        // Publish registration event
-        rabbitTemplate.convertAndSend(
-                RabbitMQConfig.EXCHANGE_USER_REGISTRATION,
-                RabbitMQConfig.ROUTING_KEY_USER_REGISTRATION,
-                new UserRegistrationEvent(
-                        newUser.getId().toString(),
-                        email,
-                        role.name(),
-                        referralCode));
-
-        return newUser;
-    }
 }

@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -18,12 +19,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Auth Controller — 14 эндпоинтов аутентификации.
+ * Auth Controller — регистрация, логин, OTP, пароли, активация пользователей.
  */
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@Tag(name = "Authentication", description = "Регистрация, логин, OAuth2, OTP, пароли")
+@Tag(name = "Authentication", description = "Регистрация, логин, OTP, пароли")
 public class AuthController {
 
     private final AuthService authService;
@@ -31,34 +32,29 @@ public class AuthController {
     private final JwtTokenProvider jwtTokenProvider;
 
     // ============================================================
-    // REGISTRATION (Multi-step)
+    // REGISTRATION
     // ============================================================
 
     @PostMapping("/register")
-    @Operation(summary = "Регистрация (GUEST → OTP отправлен на email)")
+    @Operation(summary = "Регистрация (OTP отправлен на email)")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) throws InputException {
         return ResponseEntity.ok(authService.register(request));
     }
 
     @PostMapping("/verify-email")
-    @Operation(summary = "Верификация email по OTP коду")
-    public ResponseEntity<Map<String, String>> verifyEmail(@RequestBody VerifyEmailRequest request) throws InputException {
+    @Operation(summary = "Верификация email по OTP коду — роль и статус устанавливаются автоматически")
+    public ResponseEntity<Map<String, String>> verifyEmail(@RequestBody VerifyEmailRequest request)
+            throws InputException {
         userService.verifyEmail(request.email(), request.code());
         return ResponseEntity.ok(Map.of("message", "Email verified successfully"));
     }
 
     @PostMapping("/resend-code")
     @Operation(summary = "Повторная отправка OTP кода")
-    public ResponseEntity<Map<String, String>> resendCode(@RequestBody ResendCodeRequest request) throws InputException {
+    public ResponseEntity<Map<String, String>> resendCode(@RequestBody ResendCodeRequest request)
+            throws InputException {
         userService.resendOtp(request.email());
         return ResponseEntity.ok(Map.of("message", "OTP code resent"));
-    }
-
-    @PostMapping("/complete-registration")
-    @Operation(summary = "Завершение регистрации (выбор роли)")
-    public ResponseEntity<Map<String, String>> completeRegistration(@RequestBody CompleteRegistrationRequest request) throws InputException {
-        userService.completeRegistration(request.email(), request.role());
-        return ResponseEntity.ok(Map.of("message", "Registration completed"));
     }
 
     // ============================================================
@@ -102,21 +98,24 @@ public class AuthController {
 
     @PostMapping("/forgot-password")
     @Operation(summary = "Запрос на сброс пароля (отправка OTP)")
-    public ResponseEntity<Map<String, String>> forgotPassword(@RequestBody ForgotPasswordRequest request) throws InputException {
+    public ResponseEntity<Map<String, String>> forgotPassword(@RequestBody ForgotPasswordRequest request)
+            throws InputException {
         userService.requestPasswordReset(request.email());
         return ResponseEntity.ok(Map.of("message", "Reset code sent to email"));
     }
 
     @PostMapping("/verify-reset-code")
     @Operation(summary = "Проверка кода сброса пароля")
-    public ResponseEntity<Map<String, String>> verifyResetCode(@RequestBody VerifyResetCodeRequest request) throws InputException {
+    public ResponseEntity<Map<String, String>> verifyResetCode(@RequestBody VerifyResetCodeRequest request)
+            throws InputException {
         userService.verifyPasswordReset(request.email(), request.code());
         return ResponseEntity.ok(Map.of("message", "Code verified"));
     }
 
     @PostMapping("/reset-password")
     @Operation(summary = "Установка нового пароля после сброса")
-    public ResponseEntity<Map<String, String>> resetPassword(@RequestBody ResetPasswordRequest request) throws InputException {
+    public ResponseEntity<Map<String, String>> resetPassword(@RequestBody ResetPasswordRequest request)
+            throws InputException {
         userService.resetPassword(request.email(), request.code(), request.newPassword());
         return ResponseEntity.ok(Map.of("message", "Password reset successfully"));
     }
@@ -132,16 +131,6 @@ public class AuthController {
     }
 
     // ============================================================
-    // GOOGLE SSO
-    // ============================================================
-
-    @PostMapping("/google/complete-registration")
-    @Operation(summary = "Завершение Google SSO регистрации (выбор роли)")
-    public ResponseEntity<AuthResponse> completeGoogleRegistration(@RequestBody GoogleSignupRequest request) throws InputException {
-        return ResponseEntity.ok(authService.completeGoogleRegistration(request));
-    }
-
-    // ============================================================
     // ADMIN: ROLE ASSIGNMENT
     // ============================================================
 
@@ -152,5 +141,23 @@ public class AuthController {
         String role = body.get("role");
         authService.assignRole(userId, role);
         return ResponseEntity.ok(Map.of("message", "Role assigned"));
+    }
+
+    // ============================================================
+    // USER ACTIVATION (SUPERVISOR activates CONTRACTOR, ADMIN activates both)
+    // ============================================================
+
+    @PostMapping("/activate/{userId}")
+    @Operation(summary = "Активировать пользователя (SUPERVISOR → CONTRACTOR, ADMIN → CONTRACTOR/SUPERVISOR)")
+    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    public ResponseEntity<Map<String, String>> activateUser(
+            @PathVariable UUID userId,
+            @AuthenticationPrincipal UserDetails userDetails) throws InputException {
+        UUID actorId = UUID.fromString(userDetails.getUsername());
+        com.kvk.backend.user.entity.User actor = userService.findById(actorId);
+        com.kvk.backend.user.entity.Role actorRole = actor.getUserRole().getRole();
+
+        userService.activateUser(userId, actorRole);
+        return ResponseEntity.ok(Map.of("message", "User activated successfully"));
     }
 }

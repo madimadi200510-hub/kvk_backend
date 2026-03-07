@@ -30,7 +30,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
-        return buildUserDetails(user);
+        return buildUserDetailsForLogin(user); // principal = email, so DaoAuthenticationProvider is happy
     }
 
     @Transactional(readOnly = true)
@@ -42,12 +42,19 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
     private UserDetails buildUserDetails(User user) {
+        return buildUserDetailsWithPrincipal(user, user.getId().toString());
+    }
+
+    private UserDetails buildUserDetailsForLogin(User user) {
+        return buildUserDetailsWithPrincipal(user, user.getEmail());
+    }
+
+    private UserDetails buildUserDetailsWithPrincipal(User user, String principal) {
         List<SimpleGrantedAuthority> authorities;
 
         if (user.getUserRole() != null) {
             authorities = List.of(
-                    new SimpleGrantedAuthority("ROLE_" + user.getUserRole().getRole().name())
-            );
+                    new SimpleGrantedAuthority("ROLE_" + user.getUserRole().getRole().name()));
         } else {
             authorities = Collections.emptyList();
         }
@@ -55,13 +62,12 @@ public class CustomUserDetailsService implements UserDetailsService {
         boolean isEnabled = !Boolean.TRUE.equals(user.getIsDeleted());
 
         return new org.springframework.security.core.userdetails.User(
-                user.getId().toString(),
+                principal,
                 user.getPassword(),
-                isEnabled,      // enabled
-                true,           // accountNonExpired
-                true,           // credentialsNonExpired
-                isEnabled,      // accountNonLocked
-                authorities
-        );
+                isEnabled, // enabled
+                true, // accountNonExpired
+                true, // credentialsNonExpired
+                isEnabled, // accountNonLocked
+                authorities);
     }
 }

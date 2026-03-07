@@ -15,12 +15,10 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate
-    show-sql: true
+      ddl-auto: update # allowing hibernate to update schema for now during active dev
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MariaDBDialect
-        format_sql: true
 
   flyway:
     enabled: true
@@ -36,6 +34,11 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+      client-type: lettuce
+      lettuce:
+        resource-config:
+          use-native-decoding: false
 
   # RabbitMQ Configuration
   rabbitmq:
@@ -57,21 +60,8 @@ spring:
           starttls:
             enable: true
             required: true
-        debug: true
+        debug: false
 
-  # OAuth2 Google SSO (задайте переменные окружения GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET для Google SSO)
-  security:
-    oauth2:
-      client:
-        registration:
-          google:
-            client-id: ${GOOGLE_CLIENT_ID:disabled}
-            client-secret: ${GOOGLE_CLIENT_SECRET:disabled}
-            scope:
-              - email
-              - profile
-            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
-            client-name: Google
 
   jackson:
     serialization:
