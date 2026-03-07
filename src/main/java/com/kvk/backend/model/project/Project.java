@@ -1,0 +1,85 @@
+package com.kvk.backend.model.project;
+
+import com.kvk.backend.auth.model.user.User;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.type.SqlTypes;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Entity
+@Table(name = "projects")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Project {
+
+    @Id
+    @UuidGenerator
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "id", columnDefinition = "VARCHAR(36)", updatable = false, nullable = false)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id", nullable = false)
+    private User client;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "contractor_id")
+    private User contractor;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supervisor_id")
+    private User supervisor;
+
+    @Column(name = "title", nullable = false)
+    private String title;
+
+    @Column(name = "address")
+    private String address;
+
+    @Column(name = "description", columnDefinition = "text")
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 30)
+    @Builder.Default
+    private ProjectStatus status = ProjectStatus.DRAFT;
+
+    @Column(name = "budget_min")
+    private Double budgetMin;
+
+    @Column(name = "budget_max")
+    private Double budgetMax;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "design_status", length = 30)
+    @Builder.Default
+    private DesignStatus designStatus = DesignStatus.NONE;
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProjectDesignFile> designFiles;
+
+    @Column(name = "design_approved")
+    @Builder.Default
+    private Boolean designApproved = false;
+
+    @Column(name = "prepayment_percent")
+    private Integer prepaymentPercent;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
+}

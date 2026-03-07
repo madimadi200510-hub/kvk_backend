@@ -1,0 +1,30 @@
+package com.kvk.backend.dto.project;
+
+import com.kvk.backend.model.project.DesignStatus;
+import com.kvk.backend.model.project.ProjectStatus;
+import lombok.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ProjectResponseDto {
+    private UUID id;
+    private String title;
+    private String address;
+    private String description;
+    private ProjectStatus status;
+    private Double budgetMin;
+    private Double budgetMax;
+    private UUID contractorId;
+    private UUID supervisorId;
+    private DesignStatus designStatus;
+    private List<Long> designFiles;
+    private Boolean designApproved;
+    private LocalDateTime createdAt;
+    private UUID ownerId;
+}

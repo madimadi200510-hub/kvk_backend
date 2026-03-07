@@ -1,0 +1,37 @@
+CREATE TABLE projects (
+    id VARCHAR(36) PRIMARY KEY,
+    client_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    contractor_id VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+    supervisor_id VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+    title VARCHAR(255) NOT NULL,
+    address VARCHAR(255),
+    description TEXT,
+    status VARCHAR(30) NOT NULL DEFAULT 'DRAFT',
+    budget_min DOUBLE PRECISION,
+    budget_max DOUBLE PRECISION,
+    design_status VARCHAR(30) NOT NULL DEFAULT 'NONE',
+    design_approved BOOLEAN DEFAULT FALSE,
+    prepayment_percent INTEGER,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE bids (
+    id VARCHAR(36) PRIMARY KEY,
+    project_id VARCHAR(36) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    contractor_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    amount DOUBLE PRECISION NOT NULL,
+    message TEXT,
+    status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+    round INTEGER NOT NULL DEFAULT 1,
+    parent_bid_id VARCHAR(36) REFERENCES bids(id) ON DELETE CASCADE,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE project_design_files (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    project_id VARCHAR(36) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    minio_file_id BIGINT NOT NULL REFERENCES minio_files(id) ON DELETE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4;
