@@ -19,7 +19,7 @@ services:
       - DB_USERNAME=root
       - DB_PASSWORD=123qwe123
       - REDIS_HOST=redis
-      - REDIS_PORT=6389
+      - REDIS_PORT=6379
       - REDIS_PASSWORD=kvk_redis_secret
       - RABBITMQ_HOST=rabbitmq
       - RABBITMQ_PORT=5672
@@ -36,7 +36,7 @@ services:
     container_name: kvk-redis
     command: redis-server --requirepass kvk_redis_secret
     ports:
-      - "6389:6389"
+      - "6389:6379"
     volumes:
       - kvk_redis_data:/data
 
