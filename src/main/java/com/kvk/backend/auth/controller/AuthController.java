@@ -1,10 +1,12 @@
 package com.kvk.backend.auth.controller;
 
-import com.kvk.backend.auth.dto.*;
+import com.kvk.backend.auth.controller.dto.*;
 import com.kvk.backend.auth.service.AuthService;
+import com.kvk.backend.auth.model.role.Role;
+import com.kvk.backend.auth.model.user.User;
 import com.kvk.backend.exception.InputException;
 import com.kvk.backend.security.JwtTokenProvider;
-import com.kvk.backend.user.service.UserService;
+import com.kvk.backend.auth.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -154,8 +156,8 @@ public class AuthController {
             @PathVariable UUID userId,
             @AuthenticationPrincipal UserDetails userDetails) throws InputException {
         UUID actorId = UUID.fromString(userDetails.getUsername());
-        com.kvk.backend.user.entity.User actor = userService.findById(actorId);
-        com.kvk.backend.user.entity.Role actorRole = actor.getUserRole().getRole();
+        User actor = userService.findById(actorId);
+        Role actorRole = actor.getUserRole().getRole();
 
         userService.activateUser(userId, actorRole);
         return ResponseEntity.ok(Map.of("message", "User activated successfully"));

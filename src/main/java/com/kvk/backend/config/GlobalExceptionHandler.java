@@ -1,6 +1,8 @@
 package com.kvk.backend.config;
 
 import com.kvk.backend.exception.InputException;
+import com.kvk.backend.exception.MessageNotFoundException;
+import com.kvk.backend.util.MessagesResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -24,8 +26,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleInputException(InputException ex) {
         String messageKey = ex.getMessageKey();
         try {
-            messageKey = com.kvk.backend.util.MessagesResource.findByException(ex);
-        } catch (com.kvk.backend.exception.MessageNotFoundException ignored) {
+            messageKey = MessagesResource.findByException(ex);
+        } catch (MessageNotFoundException ignored) {
             // If not found, fall back to the key itself
         }
         return buildErrorResponse(HttpStatus.BAD_REQUEST, messageKey);

@@ -1,7 +1,7 @@
 package com.kvk.backend.security;
 
-import com.kvk.backend.user.entity.User;
-import com.kvk.backend.user.repository.UserRepository;
+import com.kvk.backend.auth.model.user.User;
+import com.kvk.backend.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;

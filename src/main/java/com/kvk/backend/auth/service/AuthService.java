@@ -1,15 +1,17 @@
 package com.kvk.backend.auth.service;
 
-import com.kvk.backend.auth.dto.*;
+import com.kvk.backend.auth.controller.dto.AuthResponse;
+import com.kvk.backend.auth.controller.dto.LoginRequest;
+import com.kvk.backend.auth.controller.dto.RegisterRequest;
+import com.kvk.backend.auth.controller.dto.UserResponse;
 import com.kvk.backend.exception.InputException;
 import com.kvk.backend.security.JwtTokenProvider;
 import com.kvk.backend.security.TokenBlacklistService;
-import com.kvk.backend.user.entity.Role;
-import com.kvk.backend.user.entity.User;
-import com.kvk.backend.user.entity.UserRole;
-import com.kvk.backend.user.repository.UserRepository;
-import com.kvk.backend.user.repository.UserRoleRepository;
-import com.kvk.backend.user.service.UserService;
+import com.kvk.backend.auth.model.role.Role;
+import com.kvk.backend.auth.model.user.User;
+import com.kvk.backend.auth.model.user_role.UserRole;
+import com.kvk.backend.auth.repository.UserRepository;
+import com.kvk.backend.auth.repository.UserRoleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;

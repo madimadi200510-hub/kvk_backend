@@ -1,6 +1,6 @@
 package com.kvk.backend.listener;
 
-import com.kvk.backend.auth.dto.OtpSendEvent;
+import com.kvk.backend.auth.controller.dto.OtpSendEvent;
 import com.kvk.backend.config.RabbitMQConfig;
 import com.kvk.backend.service.EmailService;
 import lombok.RequiredArgsConstructor;
