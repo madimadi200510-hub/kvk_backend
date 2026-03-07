@@ -29,6 +29,9 @@ services:
       - MAIL_USERNAME=madimadi200510@gmail.com
       - MAIL_PASSWORD=yimrkndxiawkanyk
       - FRONTEND_URL=http://localhost:3000
+      - MINIO_URL=https://apiminio.media-gen.ai
+      - MINIO_ACCESS_KEY=admin_minio
+      - MINIO_SECRET_KEY=miniomedia-genai123
 
 
   redis:

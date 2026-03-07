@@ -57,7 +57,6 @@ spring:
           starttls:
             enable: true
             required: true
-        debug: false
 
 
   jackson:
@@ -79,6 +78,14 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     operations-sorter: method
+
+# MinIO Configuration
+minio:
+  url: ${MINIO_URL:https://apiminio.media-gen.ai}
+  access-key: ${MINIO_ACCESS_KEY:kvk_minio_root}
+  secret-key: ${MINIO_SECRET_KEY:kvk_minio_password}
+  public-bucket: ${MINIO_PUBLIC_BUCKET:kvk-public}
+  private-bucket: ${MINIO_PRIVATE_BUCKET:kvk-private}
 
 server:
   port: 8082
