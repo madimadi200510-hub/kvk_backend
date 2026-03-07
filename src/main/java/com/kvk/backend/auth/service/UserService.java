@@ -11,6 +11,8 @@ import com.kvk.backend.auth.model.user_role.UserRole;
 import com.kvk.backend.auth.model.user.UserStatus;
 import com.kvk.backend.auth.repository.UserRepository;
 import com.kvk.backend.auth.repository.UserRoleRepository;
+import com.kvk.backend.model.minio.MinioFile;
+import com.kvk.backend.service.MinioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -36,6 +38,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final RedisTemplate<String, String> redisTemplate;
     private final RabbitTemplate rabbitTemplate;
+    private final MinioService minioService;
 
     private static final String OTP_PREFIX = "otp:";
     private static final String RESET_OTP_PREFIX = "reset_otp:";
@@ -47,6 +50,27 @@ public class UserService {
     public User findById(UUID id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found: " + id));
+    }
+
+    public java.util.List<User> findAllUsers() {
+        return userRepository.findAll();
+    }
+
+    @Transactional
+    public void updateUserStatus(UUID userId, UserStatus newStatus) {
+        User user = findById(userId);
+        user.setStatus(newStatus);
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void updateAvatar(UUID userId, Long minioFileId) throws InputException {
+        User user = findById(userId);
+        MinioFile file = minioService.findById(minioFileId);
+        String fileUrl = minioService.getFileUrl(file);
+
+        user.setAvatarUrl(fileUrl);
+        userRepository.save(user);
     }
 
     // ============================================================

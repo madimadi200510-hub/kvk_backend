@@ -68,6 +68,10 @@ public class SecurityConfig {
                                                 .requestMatchers(SWAGGER_WHITELIST).permitAll()
                                                 .requestMatchers(AUTH_WHITELIST).permitAll()
                                                 .requestMatchers("/actuator/**", "/error", "/favicon.ico").permitAll()
+                                                .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
+                                                .requestMatchers("/api/contractor/**").hasRole("CONTRACTOR")
+                                                .requestMatchers("/api/supervisor/**").hasRole("SUPERVISOR")
+                                                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                                                 .anyRequest().authenticated())
                                 .authenticationProvider(authenticationProvider())
                                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
