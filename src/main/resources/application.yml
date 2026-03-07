@@ -7,22 +7,29 @@ spring:
       enabled: true
 
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:kvk_db}
+    driver-class-name: org.mariadb.jdbc.Driver
+    url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:kvk_db}
     username: ${DB_USERNAME:kvk_user}
     password: ${DB_PASSWORD:kvk_secret}
-    driver-class-name: org.postgresql.Driver
 
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: validate
     show-sql: true
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+        dialect: org.hibernate.dialect.MariaDBDialect
         format_sql: true
 
   flyway:
     enabled: true
+    url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:kvk_db}
+    user: ${DB_USERNAME:kvk_user}
+    password: ${DB_PASSWORD:kvk_secret}
+    table: __flyway
+    baseline-on-migrate: true
+    clean-disabled: true
 
   # Redis Configuration
   data:
