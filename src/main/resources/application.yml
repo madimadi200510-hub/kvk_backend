@@ -35,10 +35,7 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
-      client-type: lettuce
-      lettuce:
-        resource-config:
-          use-native-decoding: false
+
 
   # RabbitMQ Configuration
   rabbitmq:
