@@ -7,6 +7,7 @@ import com.kvk.backend.model.project.Project;
 import com.kvk.backend.repository.project.ProjectRepository;
 import com.kvk.backend.auth.model.user.User;
 import com.kvk.backend.auth.repository.UserRepository;
+import com.kvk.backend.service.stage.StageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 public class ProjectService {
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
+    private final StageService stageService;
 
     @Transactional
     public ProjectResponseDto createProject(ProjectCreateRequestDto dto, UUID clientId) {
@@ -28,6 +30,7 @@ public class ProjectService {
                 .orElseThrow(() -> new RuntimeException("Client not found"));
 
         Project project = Project.builder()
+                .id(UUID.randomUUID())
                 .client(client)
                 .title(dto.getTitle())
                 .address(dto.getAddress())
@@ -36,7 +39,12 @@ public class ProjectService {
                 .budgetMax(dto.getBudgetMax())
                 .build();
 
-        return mapToDto(projectRepository.save(project));
+        Project savedProject = projectRepository.save(project);
+
+        // Auto-generate the default rough_work and demolition stages using KVK logic
+        stageService.generateDefaultStagesForProject(savedProject.getId());
+
+        return mapToDto(savedProject);
     }
 
     public ProjectResponseDto getProjectById(UUID id) {
