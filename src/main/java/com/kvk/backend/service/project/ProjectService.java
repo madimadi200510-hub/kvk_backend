@@ -30,7 +30,6 @@ public class ProjectService {
                 .orElseThrow(() -> new RuntimeException("Client not found"));
 
         Project project = Project.builder()
-                .id(UUID.randomUUID())
                 .client(client)
                 .title(dto.getTitle())
                 .address(dto.getAddress())
