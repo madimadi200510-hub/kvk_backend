@@ -7,6 +7,8 @@ import com.kvk.backend.dto.admin.UserUpdateStatusDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import java.util.UUID;
 
@@ -19,8 +21,10 @@ public class UserController {
     private final AuthService authService;
 
     @GetMapping
-    public ResponseEntity<String> getAllUsers() {
-        return ResponseEntity.ok("All users returned.");
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        return ResponseEntity.ok(userService.findAllUsers().stream()
+                .map(authService::toUserResponse)
+                .collect(Collectors.toList()));
     }
 
     @GetMapping("/{id}")
@@ -30,7 +34,7 @@ public class UserController {
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<String> updateUserStatus(@PathVariable UUID id, @RequestBody UserUpdateStatusDto dto) {
-        // Assume userService handling in real implementation
+        userService.updateUserStatus(id, dto.getStatus());
         return ResponseEntity.ok("User status updated to " + dto.getStatus().name());
     }
 }

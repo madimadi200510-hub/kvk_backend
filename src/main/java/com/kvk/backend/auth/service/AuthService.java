@@ -134,7 +134,7 @@ public class AuthService {
     // HELPERS
     // ============================================================
 
-    private UserResponse toUserResponse(User user) {
+    public UserResponse toUserResponse(User user) {
         String role = user.getUserRole() != null ? user.getUserRole().getRole().name() : null;
 
         return UserResponse.builder()

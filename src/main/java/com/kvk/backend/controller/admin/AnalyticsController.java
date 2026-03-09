@@ -12,16 +12,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AnalyticsController {
 
-    // TODO: Aggregate JPA logic via AnalyticsService in future sprints. Mocking
-    // data for scaffolding.
+    private final com.kvk.backend.service.admin.AnalyticsService analyticsService;
+
     @GetMapping("/summary")
     public ResponseEntity<AnalyticsSummaryDto> getSummary() {
-        return ResponseEntity.ok(AnalyticsSummaryDto.builder()
-                .targetUsersCount(500L)
-                .activeProjectsCount(120L)
-                .totalRevenue(5500000.0)
-                .openDisputesCount(3L)
-                .build());
+        return ResponseEntity.ok(analyticsService.getSummary());
     }
 
     @GetMapping("/projects")

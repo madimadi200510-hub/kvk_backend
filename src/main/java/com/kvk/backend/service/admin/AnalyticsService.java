@@ -1,6 +1,9 @@
 package com.kvk.backend.service.admin;
 
 import com.kvk.backend.dto.admin.AnalyticsSummaryDto;
+import com.kvk.backend.repository.project.ProjectRepository;
+import com.kvk.backend.auth.repository.UserRepository;
+import com.kvk.backend.repository.dispute.DisputeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -8,15 +11,20 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AnalyticsService {
 
-    // TODO: In a real implementation, inject repositories to aggregate counts.
-    // Example: projectRepository.countByStatus(...), userRepository.count(...)
+    private final UserRepository userRepository;
+    private final ProjectRepository projectRepository;
+    private final DisputeRepository disputeRepository;
 
     public AnalyticsSummaryDto getSummary() {
+        long targetUsersCount = userRepository.count();
+        long activeProjectsCount = projectRepository.count(); // TODO: Add specific status logic later
+        long openDisputesCount = disputeRepository.count();
+
         return AnalyticsSummaryDto.builder()
-                .targetUsersCount(500L)
-                .activeProjectsCount(120L)
-                .totalRevenue(5500000.0)
-                .openDisputesCount(3L)
+                .targetUsersCount(targetUsersCount)
+                .activeProjectsCount(activeProjectsCount)
+                .totalRevenue(0.0) // Requires complex SQL sum across wallets
+                .openDisputesCount(openDisputesCount)
                 .build();
     }
 }

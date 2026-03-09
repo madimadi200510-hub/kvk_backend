@@ -102,6 +102,7 @@ public class ReportService {
         return mapToDto(savedReport);
     }
 
+    @Transactional(readOnly = true)
     public List<ReportResponseDto> getReportsForStage(Long stageId) {
         return reportRepository.findByStage_IdOrderByCreatedAtDesc(stageId).stream()
                 .map(this::mapToDto).collect(Collectors.toList());

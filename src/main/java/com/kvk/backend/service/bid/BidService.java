@@ -44,6 +44,7 @@ public class BidService {
                 return mapToDto(bidRepository.save(bid));
         }
 
+        @Transactional(readOnly = true)
         public List<BidResponseDto> getBidsForProject(UUID projectId) {
                 return bidRepository.findByProject_IdOrderByCreatedAtDesc(projectId)
                                 .stream().map(this::mapToDto).collect(Collectors.toList());
