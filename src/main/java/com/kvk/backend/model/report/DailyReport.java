@@ -48,8 +48,7 @@ public class DailyReport {
     @Builder.Default
     private ReportStatus status = ReportStatus.SUBMITTED;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "customer_comments", columnDefinition = "json")
+    @Column(name = "customer_comments", columnDefinition = "longtext")
     private String customerComments;
 
     @OneToMany(mappedBy = "report", cascade = CascadeType.ALL, orphanRemoval = true)
