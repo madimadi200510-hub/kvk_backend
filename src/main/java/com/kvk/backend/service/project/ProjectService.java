@@ -46,12 +46,14 @@ public class ProjectService {
         return mapToDto(savedProject);
     }
 
+    @Transactional(readOnly = true)
     public ProjectResponseDto getProjectById(UUID id) {
         return projectRepository.findById(id)
                 .map(this::mapToDto)
                 .orElseThrow(() -> new RuntimeException("Project not found"));
     }
 
+    @Transactional(readOnly = true)
     public List<ProjectResponseDto> getUserProjects(UUID userId) {
         List<Project> projects = new ArrayList<>();
         projects.addAll(projectRepository.findByClient_IdOrderByCreatedAtDesc(userId));
@@ -66,6 +68,7 @@ public class ProjectService {
         return projects.stream().map(this::mapToDto).collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<ProjectResponseDto> getAllProjects() {
         return projectRepository.findAll().stream()
                 .map(this::mapToDto)
