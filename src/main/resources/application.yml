@@ -2,6 +2,10 @@ spring:
   application:
     name: kvk-backend
 
+  cloud:
+    compatibility-verifier:
+      enabled: false
+
   threads:
     virtual:
       enabled: true
@@ -83,6 +87,12 @@ minio:
   secret-key: ${MINIO_SECRET_KEY:kvk_minio_password}
   public-bucket: ${MINIO_PUBLIC_BUCKET:kvk-public}
   private-bucket: ${MINIO_PRIVATE_BUCKET:kvk-private}
+
+# PayLink Configuration
+paylink:
+  api:
+    url: ${PAYLINK_API_URL:https://s-core.paylink.kz}
+    key: ${PAYLINK_API_KEY:OTExOjZjUkNzVURkc1pHbTZDUVlJSjI0U2VvRzhsb2Fmb1JlOjMwNDMzNjI5Mjg=}
 
 server:
   port: 8082

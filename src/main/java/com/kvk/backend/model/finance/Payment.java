@@ -27,11 +27,11 @@ public class Payment {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sender_id", nullable = false)
+    @JoinColumn(name = "sender_id")
     private User sender;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receiver_id", nullable = false)
+    @JoinColumn(name = "receiver_id")
     private User receiver;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -40,6 +40,20 @@ public class Payment {
 
     @Column(name = "amount", nullable = false)
     private Double amount;
+
+    @Column(name = "tracking_id")
+    private String trackingId;
+
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "paylink_uid", unique = true, columnDefinition = "VARCHAR(36)")
+    private UUID paylinkUid;
+
+    @Column(name = "currency", length = 10)
+    @Builder.Default
+    private String currency = "KZT";
+
+    @Column(name = "payment_url", columnDefinition = "TEXT")
+    private String paymentUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 30)

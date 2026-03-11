@@ -63,6 +63,9 @@ public class User {
     @Column(name = "target_role", length = 50)
     private String targetRole;
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private java.util.List<UserCard> cards = new java.util.ArrayList<>();
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

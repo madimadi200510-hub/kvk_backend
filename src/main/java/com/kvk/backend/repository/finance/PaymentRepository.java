@@ -14,4 +14,6 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     List<Payment> findByReceiver_IdOrderByCreatedAtDesc(UUID receiverId);
 
     List<Payment> findByProject_IdOrderByCreatedAtDesc(UUID projectId);
+
+    java.util.Optional<Payment> findByPaylinkUid(UUID paylinkUid);
 }
