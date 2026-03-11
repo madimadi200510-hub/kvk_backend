@@ -82,7 +82,7 @@ public class PaymentService {
                 requestId,
                 trackingId,
                 "Payment for project " + project.getTitle(),
-                "https://kvk-remont.kz/payment/callback",
+                "https://kvk-remont.kz/api/v1/payments/callback",
                 "https://kvk-remont.kz/payment/success",
                 "https://kvk-remont.kz/payment/failure",
                 transactionType.name(),
