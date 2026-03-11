@@ -17,7 +17,7 @@ public class ReportController {
     private final ReportService reportService;
 
     @GetMapping("/projects/{projectId}/stages/{stageId}/reports")
-    public ResponseEntity<List<ReportResponseDto>> getReportsForStage(@PathVariable Long stageId) {
+    public ResponseEntity<List<ReportResponseDto>> getReportsForStage(@PathVariable UUID projectId, @PathVariable Long stageId) {
         return ResponseEntity.ok(reportService.getReportsForStage(stageId));
     }
 }
