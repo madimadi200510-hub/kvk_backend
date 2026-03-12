@@ -3,6 +3,7 @@ package com.kvk.backend.service.finance;
 import com.kvk.backend.model.finance.Payment;
 import com.kvk.backend.repository.finance.PaymentRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
@@ -100,12 +102,16 @@ public class PaymentService {
 
     @Transactional
     public void processCallback(UUID paylinkUid, String status, String token) {
+        log.info("Processing callback for paylinkUid: {}, status: {}", paylinkUid, status);
         Optional<Payment> paymentOpt = paymentRepository.findByPaylinkUid(paylinkUid);
         if (paymentOpt.isPresent()) {
             Payment payment = paymentOpt.get();
+            log.info("Found payment with ID: {}, current status: {}", payment.getId(), payment.getStatus());
             if ("SUCCESSFUL".equalsIgnoreCase(status) || "SUCCESS".equalsIgnoreCase(status)) {
+                log.info("Setting status to SUCCESSFUL");
                 payment.setStatus(PaymentStatus.SUCCESSFUL);
                 if (token != null && !token.isEmpty() && payment.getSender() != null) {
+                    log.info("Saving card token for user: {}", payment.getSender().getId());
                     User sender = payment.getSender();
                     UserCard userCard = new UserCard();
                     userCard.setUser(sender);
@@ -113,9 +119,15 @@ public class PaymentService {
                     userCardRepository.save(userCard);
                 }
             } else if ("FAILED".equalsIgnoreCase(status) || "FAILURE".equalsIgnoreCase(status)) {
+                log.info("Setting status to FAILED");
                 payment.setStatus(PaymentStatus.FAILED);
+            } else {
+                log.warn("Unknown status received in callback: {}", status);
             }
             paymentRepository.save(payment);
+            log.info("Payment saved with new status: {}", payment.getStatus());
+        } else {
+            log.error("Payment not found for paylinkUid: {}", paylinkUid);
         }
     }
 

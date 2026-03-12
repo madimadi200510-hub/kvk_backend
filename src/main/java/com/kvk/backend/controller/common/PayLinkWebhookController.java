@@ -24,6 +24,7 @@ public class PayLinkWebhookController {
         log.error("starting callback: 1");
         log.error("starting callback: " + request.toString());
         if (request.uid() != null && request.status() != null) {
+            log.error("starting callback uid " + request.uid);
             paymentService.processCallback(request.uid(), request.status(), request.token());
         }
         return ResponseEntity.ok("OK");
