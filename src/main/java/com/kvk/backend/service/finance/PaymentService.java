@@ -103,21 +103,26 @@ public class PaymentService {
     }
 
     @Transactional
-    public void processCallback(UUID paylinkUid, String status, String token) {
-        log.info("Processing callback for paylinkUid: {}, status: {}", paylinkUid, status);
-        Optional<Payment> paymentOpt = paymentRepository.findByPaylinkUid(paylinkUid);
+    public void processCallback(PayLinkCallbackRequest request) {
+        log.info("Processing callback for invoiceUid: {}, uid: {}, status: {}", 
+            request.invoiceUid(), request.uid(), request.status());
+        
+        Optional<Payment> paymentOpt = paymentRepository.findByPaylinkUid(request.invoiceUid());
+        
         if (paymentOpt.isPresent()) {
             Payment payment = paymentOpt.get();
             log.info("Found payment with ID: {}, current status: {}", payment.getId(), payment.getStatus());
+            
+            String status = request.status();
             if ("SUCCESSFUL".equalsIgnoreCase(status) || "SUCCESS".equalsIgnoreCase(status)) {
                 log.info("Setting status to SUCCESSFUL");
                 payment.setStatus(PaymentStatus.SUCCESSFUL);
-                if (token != null && !token.isEmpty() && payment.getSender() != null) {
+                if (request.token() != null && !request.token().isEmpty() && payment.getSender() != null) {
                     log.info("Saving card token for user: {}", payment.getSender().getId());
                     User sender = payment.getSender();
                     UserCard userCard = new UserCard();
                     userCard.setUser(sender);
-                    userCard.setCardToken(token);
+                    userCard.setCardToken(request.token());
                     userCardRepository.save(userCard);
                 }
             } else if ("FAILED".equalsIgnoreCase(status) || "FAILURE".equalsIgnoreCase(status)) {
@@ -129,12 +134,7 @@ public class PaymentService {
             paymentRepository.save(payment);
             log.info("Payment saved with new status: {}", payment.getStatus());
         } else {
-            log.error("Payment not found for paylinkUid: {}", paylinkUid);
-            log.info("Listing all payments for debugging:");
-            paymentRepository.findAll().forEach(p -> 
-                log.info("DB Payment: id={}, trackingId={}, paylinkUid={}, status={}", 
-                    p.getId(), p.getTrackingId(), p.getPaylinkUid(), p.getStatus())
-            );
+            log.error("Payment not found for invoiceUid: {}", request.invoiceUid());
         }
     }
 
