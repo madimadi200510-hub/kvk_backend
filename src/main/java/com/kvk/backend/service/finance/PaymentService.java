@@ -92,10 +92,12 @@ public class PaymentService {
                 customer);
 
         PayLinkInvoiceResponse response = payLinkClient.createInvoice(apiKey, request);
+        log.info("PayLink response: uid={}, paymentUrl={}", response.uid(), response.paymentUrl());
 
         payment.setPaylinkUid(response.uid());
         payment.setPaymentUrl(response.paymentUrl());
-        paymentRepository.save(payment);
+        payment = paymentRepository.save(payment);
+        log.info("Saved payment with paylinkUid: {}, ID: {}", payment.getPaylinkUid(), payment.getId());
 
         return response;
     }
@@ -128,6 +130,11 @@ public class PaymentService {
             log.info("Payment saved with new status: {}", payment.getStatus());
         } else {
             log.error("Payment not found for paylinkUid: {}", paylinkUid);
+            log.info("Listing all payments for debugging:");
+            paymentRepository.findAll().forEach(p -> 
+                log.info("DB Payment: id={}, trackingId={}, paylinkUid={}, status={}", 
+                    p.getId(), p.getTrackingId(), p.getPaylinkUid(), p.getStatus())
+            );
         }
     }
 
