@@ -1,5 +1,6 @@
 package com.kvk.backend.dto.project;
 
+import com.kvk.backend.model.project.City;
 import com.kvk.backend.model.project.DesignStatus;
 import com.kvk.backend.model.project.ProjectStatus;
 import lombok.*;
@@ -15,6 +16,7 @@ import java.util.UUID;
 public class ProjectResponseDto {
     private UUID id;
     private String title;
+    private City city;
     private String address;
     private String description;
     private ProjectStatus status;

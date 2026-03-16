@@ -41,6 +41,10 @@ public class Project {
     @Column(name = "title", nullable = false)
     private String title;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "city", columnDefinition = "VARCHAR(50)")
+    private City city;
+
     @Column(name = "address")
     private String address;
 
