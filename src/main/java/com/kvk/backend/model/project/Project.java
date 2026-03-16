@@ -9,6 +9,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -61,6 +62,26 @@ public class Project {
 
     @Column(name = "budget_max")
     private Double budgetMax;
+
+    @Column(name = "room_count")
+    private Integer roomCount;
+
+    @Column(name = "total_area")
+    private Double totalArea;
+
+    @Column(name = "property_type")
+    private String propertyType;
+
+    @Column(name = "renovation_state")
+    private String renovationState;
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<ProjectRoom> rooms;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "project_work_types", joinColumns = @JoinColumn(name = "project_id"))
+    @Column(name = "work_type")
+    private Set<String> workTypes;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "design_status", length = 30)

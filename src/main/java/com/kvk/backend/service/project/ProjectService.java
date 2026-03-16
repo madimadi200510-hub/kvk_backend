@@ -4,6 +4,7 @@ import com.kvk.backend.dto.project.ProjectCreateRequestDto;
 import com.kvk.backend.dto.project.ProjectResponseDto;
 import com.kvk.backend.dto.project.ProjectUpdateRequestDto;
 import com.kvk.backend.model.project.Project;
+import com.kvk.backend.model.project.ProjectRoom;
 import com.kvk.backend.repository.project.ProjectRepository;
 import com.kvk.backend.auth.model.user.User;
 import com.kvk.backend.auth.repository.UserRepository;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -37,7 +39,23 @@ public class ProjectService {
                 .description(dto.getDescription())
                 .budgetMin(dto.getBudgetMin())
                 .budgetMax(dto.getBudgetMax())
+                .roomCount(dto.getRoomCount())
+                .totalArea(dto.getTotalArea())
+                .propertyType(dto.getPropertyType())
+                .renovationState(dto.getRenovationState())
+                .workTypes(dto.getWorkTypes())
                 .build();
+
+        if (dto.getRooms() != null) {
+            List<ProjectRoom> rooms = dto.getRooms().stream().map(r -> {
+                ProjectRoom room = new ProjectRoom();
+                room.setName(r.getName());
+                room.setArea(r.getArea());
+                room.setProject(project);
+                return room;
+            }).collect(Collectors.toList());
+            project.setRooms(rooms);
+        }
 
         Project savedProject = projectRepository.save(project);
 
@@ -118,6 +136,18 @@ public class ProjectService {
                 .designApproved(project.getDesignApproved())
                 .createdAt(project.getCreatedAt())
                 .ownerId(project.getClient().getId())
+                .roomCount(project.getRoomCount())
+                .totalArea(project.getTotalArea())
+                .propertyType(project.getPropertyType())
+                .renovationState(project.getRenovationState())
+                .workTypes(project.getWorkTypes() != null ? new HashSet<>(project.getWorkTypes()) : new HashSet<>())
+                .rooms(project.getRooms() != null ? project.getRooms().stream().map(r ->
+                    ProjectResponseDto.RoomDto.builder()
+                        .id(r.getId())
+                        .name(r.getName())
+                        .area(r.getArea())
+                        .build()
+                ).collect(Collectors.toList()) : new ArrayList<>())
                 .build();
     }
 }

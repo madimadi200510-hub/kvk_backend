@@ -7,6 +7,7 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Data
@@ -29,4 +30,21 @@ public class ProjectResponseDto {
     private Boolean designApproved;
     private LocalDateTime createdAt;
     private UUID ownerId;
+    
+    private Integer roomCount;
+    private Double totalArea;
+    private String propertyType;
+    private String renovationState;
+    private List<RoomDto> rooms;
+    private Set<String> workTypes;
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class RoomDto {
+        private String id;
+        private String name;
+        private Double area;
+    }
 }

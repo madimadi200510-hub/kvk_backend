@@ -1,0 +1,17 @@
+ALTER TABLE projects 
+ADD COLUMN room_count INTEGER,
+ADD COLUMN total_area DOUBLE PRECISION,
+ADD COLUMN property_type VARCHAR(50),
+ADD COLUMN renovation_state VARCHAR(50);
+
+CREATE TABLE project_rooms (
+    id VARCHAR(36) PRIMARY KEY,
+    project_id VARCHAR(36) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    area DOUBLE PRECISION NOT NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE project_work_types (
+    project_id VARCHAR(36) NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    work_type VARCHAR(100) NOT NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
