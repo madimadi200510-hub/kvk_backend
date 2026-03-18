@@ -16,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,29 +46,20 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) throws InputException {
         User user = userService.createGuest(request);
-
-        String roleName = user.getUserRole() != null ? user.getUserRole().getRole().name() : null;
-        String accessToken = jwtTokenProvider.generateAccessToken(user.getId(), user.getEmail(), roleName);
-        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
-
-        return new AuthResponse(accessToken, refreshToken, toUserResponse(user));
+        return buildAuthResponse(user);
     }
 
     /**
      * Логин пользователя.
      */
     public AuthResponse login(LoginRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
+        authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Bad credentials"));
 
-        String roleName = user.getUserRole() != null ? user.getUserRole().getRole().name() : null;
-        String accessToken = jwtTokenProvider.generateAccessToken(user.getId(), user.getEmail(), roleName);
-        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
-
-        return new AuthResponse(accessToken, refreshToken, toUserResponse(user));
+        return buildAuthResponse(user);
     }
 
     /**
@@ -84,11 +74,7 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BadCredentialsException("User not found"));
 
-        String roleName = user.getUserRole() != null ? user.getUserRole().getRole().name() : null;
-        String newAccessToken = jwtTokenProvider.generateAccessToken(user.getId(), user.getEmail(), roleName);
-        String newRefreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
-
-        return new AuthResponse(newAccessToken, newRefreshToken, toUserResponse(user));
+        return buildAuthResponse(user);
     }
 
     /**
@@ -115,6 +101,18 @@ public class AuthService {
     }
 
     /**
+     * Верификация email и возврат новых токенов (так как роль могла измениться).
+     */
+    @Transactional
+    public AuthResponse verifyEmail(String email, String code) throws InputException {
+        userService.verifyEmail(email, code);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new BadCredentialsException("User not found after verification"));
+
+        return buildAuthResponse(user);
+    }
+
+    /**
      * Назначить роль пользователю.
      */
     @Transactional
@@ -134,6 +132,14 @@ public class AuthService {
     // HELPERS
     // ============================================================
 
+    private AuthResponse buildAuthResponse(User user) {
+        String roleName = user.getUserRole() != null ? user.getUserRole().getRole().name() : null;
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getId(), user.getEmail(), roleName);
+        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
+
+        return new AuthResponse(accessToken, refreshToken, toUserResponse(user));
+    }
+
     public UserResponse toUserResponse(User user) {
         String role = user.getUserRole() != null ? user.getUserRole().getRole().name() : null;
 
@@ -144,6 +150,7 @@ public class AuthService {
                 .phone(user.getPhone())
                 .avatarUrl(user.getAvatarUrl())
                 .role(role)
+                .status(user.getStatus() != null ? user.getStatus().name() : "ACTIVE")
                 .isVerified(user.getIsVerified())
                 .createdAt(user.getCreatedAt())
                 .build();

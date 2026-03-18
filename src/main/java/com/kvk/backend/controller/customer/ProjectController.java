@@ -28,8 +28,11 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProjectResponseDto> getProject(@PathVariable UUID id) {
-        return ResponseEntity.ok(projectService.getProjectById(id));
+    public ResponseEntity<ProjectResponseDto> getProject(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        UUID userId = UUID.fromString(userDetails.getUsername());
+        return ResponseEntity.ok(projectService.getProjectById(id, userId, false));
     }
 
     @PostMapping
@@ -43,7 +46,9 @@ public class ProjectController {
     @PatchMapping("/{id}")
     public ResponseEntity<ProjectResponseDto> updateProject(
             @PathVariable UUID id,
-            @RequestBody ProjectUpdateRequestDto dto) {
-        return ResponseEntity.ok(projectService.updateProject(id, dto));
+            @RequestBody ProjectUpdateRequestDto dto,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        UUID userId = UUID.fromString(userDetails.getUsername());
+        return ResponseEntity.ok(projectService.updateProject(id, dto, userId, false));
     }
 }

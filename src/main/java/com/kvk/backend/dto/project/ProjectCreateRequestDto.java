@@ -19,6 +19,8 @@ public class ProjectCreateRequestDto {
     private String renovationState;
     private List<RoomDto> rooms;
     private Set<String> workTypes;
+    // Optional reference photos uploaded by customer during project creation
+    private List<Long> attachmentFileIds;
 
     @Data
     public static class RoomDto {

@@ -23,4 +23,10 @@ public class BidResponseDto {
     private Integer round;
     private UUID parentBidId;
     private LocalDateTime createdAt;
+    // The latest counter-offer in the chain (populated when status == COUNTERED).
+    // latestCounterContractorId is the contractor field of whoever submitted the latest counter
+    // (may be a customer UUID if the customer countered). Mobile uses this to determine whose turn it is.
+    private Double latestCounterAmount;
+    private String latestCounterMessage;
+    private UUID latestCounterContractorId;
 }

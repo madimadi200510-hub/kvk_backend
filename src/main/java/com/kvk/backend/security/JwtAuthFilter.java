@@ -35,9 +35,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         String token = extractTokenFromRequest(request);
 
+        System.out.println(">>> JwtAuthFilter: Request URI = " + request.getRequestURI());
+        System.out.println(">>> JwtAuthFilter: Token extracted = " + (token != null ? "Yes" : "No"));
+
         if (StringUtils.hasText(token) && jwtTokenProvider.validateToken(token)) {
             UUID userId = jwtTokenProvider.getUserIdFromToken(token);
             UserDetails userDetails = userDetailsService.loadUserById(userId);
+
+            System.out.println(">>> JwtAuthFilter: Valid token for user = " + userDetails.getUsername());
+            System.out.println(">>> JwtAuthFilter: Granted Authorities = " + userDetails.getAuthorities());
 
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
@@ -48,6 +54,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             );
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
+        } else if (StringUtils.hasText(token)) {
+            System.out.println(">>> JwtAuthFilter: Token validation failed.");
         }
 
         filterChain.doFilter(request, response);

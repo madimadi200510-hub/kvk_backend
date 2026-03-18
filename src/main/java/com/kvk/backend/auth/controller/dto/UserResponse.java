@@ -16,6 +16,7 @@ public class UserResponse {
     private String phone;
     private String avatarUrl;
     private String role;
+    private String status;
     private Boolean isVerified;
     private LocalDateTime createdAt;
 }

@@ -45,10 +45,9 @@ public class AuthController {
 
     @PostMapping("/verify-email")
     @Operation(summary = "Верификация email по OTP коду — роль и статус устанавливаются автоматически")
-    public ResponseEntity<Map<String, String>> verifyEmail(@RequestBody VerifyEmailRequest request)
+    public ResponseEntity<AuthResponse> verifyEmail(@RequestBody VerifyEmailRequest request)
             throws InputException {
-        userService.verifyEmail(request.email(), request.code());
-        return ResponseEntity.ok(Map.of("message", "Email verified successfully"));
+        return ResponseEntity.ok(authService.verifyEmail(request.email(), request.code()));
     }
 
     @PostMapping("/resend-code")

@@ -1,5 +1,6 @@
 package com.kvk.backend.controller.contractor;
 
+import com.kvk.backend.dto.project.DesignUploadRequestDto;
 import com.kvk.backend.dto.project.ProjectResponseDto;
 import com.kvk.backend.service.project.ProjectService;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,24 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProjectResponseDto> getProject(@PathVariable UUID id) {
-        return ResponseEntity.ok(projectService.getProjectById(id));
+    public ResponseEntity<ProjectResponseDto> getProject(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        UUID userId = UUID.fromString(userDetails.getUsername());
+        return ResponseEntity.ok(projectService.getProjectById(id, userId, false));
+    }
+
+    @GetMapping("/bidding")
+    public ResponseEntity<List<ProjectResponseDto>> getBiddingProjects() {
+        return ResponseEntity.ok(projectService.getAvailableBiddingProjects());
+    }
+
+    @PostMapping("/{id}/design")
+    public ResponseEntity<ProjectResponseDto> uploadDesign(
+            @PathVariable UUID id,
+            @RequestBody DesignUploadRequestDto dto,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        UUID contractorId = UUID.fromString(userDetails.getUsername());
+        return ResponseEntity.ok(projectService.uploadDesign(id, dto, contractorId));
     }
 }

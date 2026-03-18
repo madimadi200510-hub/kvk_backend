@@ -25,7 +25,9 @@ public class ProjectController {
     @PatchMapping("/{id}")
     public ResponseEntity<ProjectResponseDto> updateProject(
             @PathVariable UUID id,
-            @RequestBody ProjectUpdateRequestDto dto) {
-        return ResponseEntity.ok(projectService.updateProject(id, dto));
+            @RequestBody ProjectUpdateRequestDto dto,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        UUID userId = UUID.fromString(userDetails.getUsername());
+        return ResponseEntity.ok(projectService.updateProject(id, dto, userId, true));
     }
 }

@@ -19,12 +19,14 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Project {
 
     @Id
     @UuidGenerator
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "id", columnDefinition = "VARCHAR(36)", updatable = false, nullable = false)
+    @EqualsAndHashCode.Include
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)

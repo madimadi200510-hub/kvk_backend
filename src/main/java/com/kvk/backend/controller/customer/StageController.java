@@ -1,5 +1,6 @@
 package com.kvk.backend.controller.customer;
 
+import com.kvk.backend.dto.stage.ChecklistItemResponseDto;
 import com.kvk.backend.dto.stage.StageResponseDto;
 import com.kvk.backend.service.stage.StageService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,21 @@ public class StageController {
     @GetMapping("/projects/{projectId}/stages")
     public ResponseEntity<List<StageResponseDto>> getStagesForProject(@PathVariable UUID projectId) {
         return ResponseEntity.ok(stageService.getStagesForProject(projectId));
+    }
+
+    @GetMapping("/stages/{stageId}")
+    public ResponseEntity<StageResponseDto> getStageById(@PathVariable Long stageId) {
+        return ResponseEntity.ok(stageService.getStageById(stageId));
+    }
+
+    @GetMapping("/stages/{stageId}/checklists")
+    public ResponseEntity<List<ChecklistItemResponseDto>> getChecklists(@PathVariable Long stageId) {
+        return ResponseEntity.ok(stageService.getChecklistsForStage(stageId));
+    }
+
+    @PostMapping("/stages/{stageId}/prepay")
+    public ResponseEntity<StageResponseDto> prepayStage(@PathVariable Long stageId) {
+        return ResponseEntity.ok(stageService.prepayStage(stageId));
     }
 
     @PostMapping("/stages/{stageId}/release")

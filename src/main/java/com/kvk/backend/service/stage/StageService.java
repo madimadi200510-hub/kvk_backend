@@ -1,8 +1,12 @@
 package com.kvk.backend.service.stage;
 
+import com.kvk.backend.dto.stage.ChecklistItemResponseDto;
+import com.kvk.backend.dto.stage.ChecklistUpdateRequestDto;
 import com.kvk.backend.dto.stage.StageRejectRequestDto;
 import com.kvk.backend.dto.stage.StageResponseDto;
 import com.kvk.backend.model.project.Project;
+import com.kvk.backend.model.project.ProjectStatus;
+import com.kvk.backend.model.stage.ChecklistStatus;
 import com.kvk.backend.model.stage.ProjectStage;
 import com.kvk.backend.model.stage.StageChecklistTemplate;
 import com.kvk.backend.model.stage.StageStatus;
@@ -82,6 +86,44 @@ public class StageService {
                                 .stream().map(this::mapToDto).collect(Collectors.toList());
         }
 
+        @Transactional(readOnly = true)
+        public StageResponseDto getStageById(Long stageId) {
+                ProjectStage stage = stageRepository.findById(stageId)
+                                .orElseThrow(() -> new RuntimeException("Stage not found"));
+                return mapToDto(stage);
+        }
+
+        @Transactional(readOnly = true)
+        public List<StageResponseDto> getAllPendingReviewStages() {
+                return stageRepository.findByStatus(StageStatus.REVIEW)
+                                .stream().map(this::mapToDto).collect(Collectors.toList());
+        }
+
+        @Transactional
+        public StageResponseDto prepayStage(Long stageId) {
+                ProjectStage stage = stageRepository.findById(stageId)
+                                .orElseThrow(() -> new RuntimeException("Stage not found"));
+                stage.setAdvancePaid(true);
+                return mapToDto(stageRepository.save(stage));
+        }
+
+        @Transactional
+        public StageResponseDto startStage(Long stageId) {
+                ProjectStage stage = stageRepository.findById(stageId)
+                                .orElseThrow(() -> new RuntimeException("Stage not found"));
+                if (!Boolean.TRUE.equals(stage.getAdvancePaid())) {
+                        throw new RuntimeException("Advance payment required before starting this stage");
+                }
+                stage.setStatus(StageStatus.IN_PROGRESS);
+                // Auto-transition project ACTIVE → IN_PROGRESS when first stage starts
+                Project project = stage.getProject();
+                if (project.getStatus() == ProjectStatus.ACTIVE) {
+                        project.setStatus(ProjectStatus.IN_PROGRESS);
+                        projectRepository.save(project);
+                }
+                return mapToDto(stageRepository.save(stage));
+        }
+
         @Transactional
         public StageResponseDto submitForReview(Long stageId) {
                 ProjectStage stage = stageRepository.findById(stageId)
@@ -109,6 +151,30 @@ public class StageService {
                 return mapToDto(stageRepository.save(stage));
         }
 
+        @Transactional(readOnly = true)
+        public List<ChecklistItemResponseDto> getChecklistsForStage(Long stageId) {
+                return stageChecklistRepository.findByProjectStage_IdOrderByTemplate_ItemOrderAsc(stageId)
+                                .stream().map(this::mapChecklistToDto).collect(Collectors.toList());
+        }
+
+        @Transactional
+        public ChecklistItemResponseDto updateChecklistItem(Long checklistId, ChecklistUpdateRequestDto dto) {
+                ProjectStageChecklist item = stageChecklistRepository.findById(checklistId)
+                                .orElseThrow(() -> new RuntimeException("Checklist item not found"));
+                item.setStatus(ChecklistStatus.valueOf(dto.getStatus().toUpperCase()));
+                return mapChecklistToDto(stageChecklistRepository.save(item));
+        }
+
+        private ChecklistItemResponseDto mapChecklistToDto(ProjectStageChecklist item) {
+                return ChecklistItemResponseDto.builder()
+                                .id(item.getId())
+                                .title(item.getTemplate().getTitle())
+                                .category(item.getTemplate().getCategory())
+                                .isRequired(item.getTemplate().getIsRequired())
+                                .status(item.getStatus())
+                                .build();
+        }
+
         @Transactional
         public StageResponseDto releasePayment(Long stageId) {
                 ProjectStage stage = stageRepository.findById(stageId)
@@ -126,6 +192,7 @@ public class StageService {
                                 .status(stage.getStatus())
                                 .paymentReleased(stage.getPaymentReleased())
                                 .approvedBySupervisor(stage.getApprovedBySupervisor())
+                                .advancePaid(stage.getAdvancePaid())
                                 .order(stage.getStageOrder())
                                 .amount(stage.getAmount())
                                 .build();

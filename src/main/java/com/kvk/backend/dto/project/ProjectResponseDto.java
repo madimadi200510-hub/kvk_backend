@@ -26,7 +26,7 @@ public class ProjectResponseDto {
     private UUID contractorId;
     private UUID supervisorId;
     private DesignStatus designStatus;
-    private List<Long> designFiles;
+    private List<String> designFiles; // resolved URLs, not IDs
     private Boolean designApproved;
     private LocalDateTime createdAt;
     private UUID ownerId;
