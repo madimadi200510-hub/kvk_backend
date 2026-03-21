@@ -12,6 +12,8 @@ import java.util.UUID;
 public interface BidRepository extends JpaRepository<Bid, UUID> {
     List<Bid> findByProject_IdOrderByCreatedAtDesc(UUID projectId);
 
+    List<Bid> findByProject_Id(UUID projectId);
+
     List<Bid> findByProject_IdAndContractor_IdOrderByCreatedAtDesc(UUID projectId, UUID contractorId);
 
     List<Bid> findByContractor_IdOrderByCreatedAtDesc(UUID contractorId);

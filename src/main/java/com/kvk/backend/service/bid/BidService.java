@@ -87,13 +87,23 @@ public class BidService {
                 Bid bid = bidRepository.findById(bidId)
                                 .orElseThrow(() -> new RuntimeException("Bid not found"));
 
-                if (!bid.getProject().getClient().getId().equals(customerId)) {
+                Project project = bid.getProject();
+                if (!project.getClient().getId().equals(customerId)) {
                         throw new AccessDeniedException("Access denied: you are not the owner of this project");
                 }
 
+                if (project.getStatus() != ProjectStatus.BIDDING) {
+                        throw new RuntimeException("Cannot accept bid: project is not in BIDDING status (current status: " + project.getStatus() + ")");
+                }
+
+                if (project.getContractor() != null) {
+                        throw new RuntimeException("Cannot accept bid: project already has an assigned contractor");
+                }
+
+                // Accept this bid
                 bid.setStatus(BidStatus.ACCEPTED);
 
-                Project project = bid.getProject();
+                // Update project
                 project.setContractor(bid.getContractor());
                 project.setStatus(ProjectStatus.AGREED);
 
@@ -101,15 +111,26 @@ public class BidService {
                 List<User> supervisors = userRepository.findByUserRole_Role(Role.SUPERVISOR);
                 if (!supervisors.isEmpty()) {
                         User assignedSupervisor = supervisors.stream()
-                                .min(Comparator.comparingLong(s -> projectRepository.countBySupervisor_Id(s.getId())))
-                                .orElse(supervisors.get(0));
+                                        .min(Comparator.comparingLong(s -> projectRepository.countBySupervisor_Id(s.getId())))
+                                        .orElse(supervisors.get(0));
                         project.setSupervisor(assignedSupervisor);
-                        log.info(">>> BidService: Auto-assigned supervisor {} to project {}", assignedSupervisor.getId(), project.getId());
+                        log.info(">>> BidService: Auto-assigned supervisor {} to project {}", assignedSupervisor.getId(),
+                                        project.getId());
                 } else {
                         log.warn(">>> BidService: No supervisors available to auto-assign to project {}", project.getId());
                 }
 
                 projectRepository.save(project);
+
+                // Auto-reject all other PENDING or COUNTERED bids for this project
+                List<Bid> otherBids = bidRepository.findByProject_Id(project.getId());
+                for (Bid other : otherBids) {
+                        if (!other.getId().equals(bidId) && 
+                            (other.getStatus() == BidStatus.PENDING || other.getStatus() == BidStatus.COUNTERED)) {
+                                other.setStatus(BidStatus.REJECTED);
+                                bidRepository.save(other);
+                        }
+                }
 
                 return mapToDto(bidRepository.save(bid));
         }
@@ -153,6 +174,11 @@ public class BidService {
 
                 if (!bid.getProject().getClient().getId().equals(customerId)) {
                         throw new AccessDeniedException("Access denied: you are not the owner of this project");
+                }
+
+                if (bid.getStatus() != BidStatus.PENDING && bid.getStatus() != BidStatus.COUNTERED) {
+                        throw new RuntimeException("Cannot reject bid: current status is " + bid.getStatus() + 
+                            ". Only PENDING or COUNTERED bids can be rejected.");
                 }
 
                 bid.setStatus(BidStatus.REJECTED);
