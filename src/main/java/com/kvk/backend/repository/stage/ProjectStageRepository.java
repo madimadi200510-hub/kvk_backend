@@ -12,4 +12,5 @@ import java.util.UUID;
 public interface ProjectStageRepository extends JpaRepository<ProjectStage, Long> {
     List<ProjectStage> findByProject_IdOrderByStageOrderAsc(UUID projectId);
     List<ProjectStage> findByStatus(StageStatus status);
+    List<ProjectStage> findByStatusAndApprovedBySupervisorFalse(StageStatus status);
 }

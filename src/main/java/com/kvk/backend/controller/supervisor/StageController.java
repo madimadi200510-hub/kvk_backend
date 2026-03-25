@@ -41,7 +41,7 @@ public class StageController {
 
     @PostMapping("/stages/{stageId}/approve")
     public ResponseEntity<StageResponseDto> approveStage(@PathVariable Long stageId) {
-        return ResponseEntity.ok(stageService.approveStage(stageId));
+        return ResponseEntity.ok(stageService.approveStageBySupervisor(stageId));
     }
 
     @PostMapping("/stages/{stageId}/reject")

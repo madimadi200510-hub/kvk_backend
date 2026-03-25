@@ -2,6 +2,7 @@ package com.kvk.backend.auth.repository;
 
 import com.kvk.backend.auth.model.role.Role;
 import com.kvk.backend.auth.model.user.User;
+import com.kvk.backend.auth.model.user.UserStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -17,4 +18,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsByEmail(String email);
 
     List<User> findByUserRole_Role(Role role);
+
+    List<User> findByUserRole_RoleAndStatus(Role role, UserStatus status);
 }

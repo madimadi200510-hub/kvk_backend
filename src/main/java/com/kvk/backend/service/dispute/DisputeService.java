@@ -83,12 +83,14 @@ public class DisputeService {
         return DisputeResponseDto.builder()
                 .id(d.getId())
                 .projectId(d.getProject().getId())
+                .projectTitle(d.getProject().getTitle())
                 .reason(d.getReason())
                 .status(d.getStatus())
                 .createdAt(d.getCreatedAt())
                 .resolvedAt(d.getResolvedAt())
                 .resolutionComment(d.getResolutionComment())
                 .openedBy(d.getInitiator().getId())
+                .openedByName(d.getInitiator().getFullName())
                 .resolvedBy(d.getResolvedBy() != null ? d.getResolvedBy().getId() : null)
                 .build();
     }

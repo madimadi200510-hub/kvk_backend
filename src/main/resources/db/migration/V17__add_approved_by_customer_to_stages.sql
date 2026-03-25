@@ -1,0 +1,1 @@
+ALTER TABLE project_stages ADD COLUMN IF NOT EXISTS approved_by_customer BOOLEAN NOT NULL DEFAULT FALSE;

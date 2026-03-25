@@ -21,8 +21,8 @@ public class ProjectController {
     @GetMapping
     public ResponseEntity<List<ProjectResponseDto>> getMyProjects(
             @AuthenticationPrincipal UserDetails userDetails) {
-        UUID userId = UUID.fromString(userDetails.getUsername());
-        return ResponseEntity.ok(projectService.getUserProjects(userId));
+        // Supervisors have platform-wide oversight — return all projects
+        return ResponseEntity.ok(projectService.getAllProjects());
     }
 
     @GetMapping("/{id}")
@@ -30,6 +30,7 @@ public class ProjectController {
             @PathVariable UUID id,
             @AuthenticationPrincipal UserDetails userDetails) {
         UUID userId = UUID.fromString(userDetails.getUsername());
-        return ResponseEntity.ok(projectService.getProjectById(id, userId, false));
+        // Supervisors have platform-wide read access to any project
+        return ResponseEntity.ok(projectService.getProjectById(id, userId, true));
     }
 }

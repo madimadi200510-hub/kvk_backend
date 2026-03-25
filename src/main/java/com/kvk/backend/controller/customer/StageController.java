@@ -37,6 +37,11 @@ public class StageController {
         return ResponseEntity.ok(stageService.prepayStage(stageId));
     }
 
+    @PostMapping("/stages/{stageId}/approve")
+    public ResponseEntity<StageResponseDto> approveStage(@PathVariable Long stageId) {
+        return ResponseEntity.ok(stageService.approveStageByCustomer(stageId));
+    }
+
     @PostMapping("/stages/{stageId}/release")
     public ResponseEntity<StageResponseDto> releasePayment(@PathVariable Long stageId) {
         return ResponseEntity.ok(stageService.releasePayment(stageId));

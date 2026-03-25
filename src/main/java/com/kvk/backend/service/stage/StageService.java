@@ -95,7 +95,8 @@ public class StageService {
 
         @Transactional(readOnly = true)
         public List<StageResponseDto> getAllPendingReviewStages() {
-                return stageRepository.findByStatus(StageStatus.REVIEW)
+                // Only return stages not yet approved by supervisor — approved ones await customer
+                return stageRepository.findByStatusAndApprovedBySupervisorFalse(StageStatus.REVIEW)
                                 .stream().map(this::mapToDto).collect(Collectors.toList());
         }
 
@@ -133,11 +134,30 @@ public class StageService {
         }
 
         @Transactional
-        public StageResponseDto approveStage(Long stageId) {
+        public StageResponseDto approveStageBySupervisor(Long stageId) {
                 ProjectStage stage = stageRepository.findById(stageId)
                                 .orElseThrow(() -> new RuntimeException("Stage not found"));
-                stage.setStatus(StageStatus.COMPLETED);
+                if (stage.getStatus() != StageStatus.REVIEW) {
+                        throw new RuntimeException("Stage must be in REVIEW status to approve");
+                }
                 stage.setApprovedBySupervisor(true);
+                if (Boolean.TRUE.equals(stage.getApprovedByCustomer())) {
+                        stage.setStatus(StageStatus.COMPLETED);
+                }
+                return mapToDto(stageRepository.save(stage));
+        }
+
+        @Transactional
+        public StageResponseDto approveStageByCustomer(Long stageId) {
+                ProjectStage stage = stageRepository.findById(stageId)
+                                .orElseThrow(() -> new RuntimeException("Stage not found"));
+                if (stage.getStatus() != StageStatus.REVIEW) {
+                        throw new RuntimeException("Stage must be in REVIEW status to approve");
+                }
+                stage.setApprovedByCustomer(true);
+                if (Boolean.TRUE.equals(stage.getApprovedBySupervisor())) {
+                        stage.setStatus(StageStatus.COMPLETED);
+                }
                 return mapToDto(stageRepository.save(stage));
         }
 
@@ -145,9 +165,10 @@ public class StageService {
         public StageResponseDto rejectStage(Long stageId, StageRejectRequestDto dto) {
                 ProjectStage stage = stageRepository.findById(stageId)
                                 .orElseThrow(() -> new RuntimeException("Stage not found"));
+                // Reset both approval flags so the full dual-approval cycle restarts
+                stage.setApprovedBySupervisor(false);
+                stage.setApprovedByCustomer(false);
                 stage.setStatus(StageStatus.IN_PROGRESS);
-                // Note: dto.getComment() can be saved to a dispute or notification entity
-                // handling the rejection reason
                 return mapToDto(stageRepository.save(stage));
         }
 
@@ -192,6 +213,7 @@ public class StageService {
                                 .status(stage.getStatus())
                                 .paymentReleased(stage.getPaymentReleased())
                                 .approvedBySupervisor(stage.getApprovedBySupervisor())
+                                .approvedByCustomer(stage.getApprovedByCustomer())
                                 .advancePaid(stage.getAdvancePaid())
                                 .order(stage.getStageOrder())
                                 .amount(stage.getAmount())

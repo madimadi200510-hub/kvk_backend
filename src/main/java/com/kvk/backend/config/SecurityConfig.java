@@ -46,7 +46,8 @@ public class SecurityConfig {
                         "/api/auth/forgot-password",
                         "/api/auth/verify-reset-code",
                         "/api/auth/reset-password",
-                        "/api/v1/payments/callback"
+                        "/api/v1/payments/callback",
+                        "/api/common/cities"
         };
 
         private static final String[] SWAGGER_WHITELIST = {

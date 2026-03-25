@@ -13,11 +13,13 @@ import java.util.UUID;
 public class DisputeResponseDto {
     private UUID id;
     private UUID projectId;
+    private String projectTitle;
     private String reason;
     private DisputeStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime resolvedAt;
     private String resolutionComment;
     private UUID openedBy;
+    private String openedByName;
     private UUID resolvedBy;
 }

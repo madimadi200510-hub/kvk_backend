@@ -49,4 +49,8 @@ public class ProjectStage {
     @Column(name = "advance_paid")
     @Builder.Default
     private Boolean advancePaid = false;
+
+    @Column(name = "approved_by_customer")
+    @Builder.Default
+    private Boolean approvedByCustomer = false;
 }

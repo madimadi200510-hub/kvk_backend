@@ -17,6 +17,7 @@ public class StageResponseDto {
     private StageStatus status;
     private Boolean paymentReleased;
     private Boolean approvedBySupervisor;
+    private Boolean approvedByCustomer;
     private Boolean advancePaid;
     private Integer order;
     private Double amount;
