@@ -91,7 +91,8 @@ public class ProjectService {
         Project project = projectRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Project not found"));
 
-        if (!isAdmin && project.getStatus() != com.kvk.backend.model.project.ProjectStatus.BIDDING && !isParticipant(project, userId)) {
+        if (!isAdmin && project.getStatus() != com.kvk.backend.model.project.ProjectStatus.BIDDING
+                && !isParticipant(project, userId)) {
             throw new RuntimeException("Forbidden: You do not have access to this project");
         }
 
@@ -121,7 +122,10 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public List<ProjectResponseDto> getAvailableBiddingProjects() {
-        return projectRepository.findByStatusAndContractorIsNullOrderByCreatedAtDesc(com.kvk.backend.model.project.ProjectStatus.BIDDING).stream()
+        return projectRepository
+                .findByStatusAndContractorIsNullOrderByCreatedAtDesc(
+                        com.kvk.backend.model.project.ProjectStatus.BIDDING)
+                .stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
     }
@@ -237,13 +241,13 @@ public class ProjectService {
                 .propertyType(project.getPropertyType())
                 .renovationState(project.getRenovationState())
                 .workTypes(project.getWorkTypes() != null ? new HashSet<>(project.getWorkTypes()) : new HashSet<>())
-                .rooms(project.getRooms() != null ? project.getRooms().stream().map(r ->
-                    ProjectResponseDto.RoomDto.builder()
-                        .id(r.getId())
-                        .name(r.getName())
-                        .area(r.getArea())
-                        .build()
-                ).collect(Collectors.toList()) : new ArrayList<>())
+                .rooms(project.getRooms() != null ? project.getRooms().stream()
+                        .map(r -> ProjectResponseDto.RoomDto.builder()
+                                .id(r.getId())
+                                .name(r.getName())
+                                .area(r.getArea())
+                                .build())
+                        .collect(Collectors.toList()) : new ArrayList<>())
                 .build();
     }
 }
